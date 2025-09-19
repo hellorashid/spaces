@@ -11,7 +11,16 @@ export function TabButton({ tabId, tabTitle, activeTab, setActiveTab, updateTabT
   return (
     <ContextMenu.Root>
       <ContextMenu.Trigger>
-        <Button key={tabId} variant={tabId === activeTab ? "surface" : "soft"} onClick={() => setActiveTab(tabId)} className="text-white font-mono">{tabTitle}</Button>
+        <Button 
+          key={tabId} 
+          variant="ghost"
+          onClick={() => setActiveTab(tabId)} 
+          className={`text-white w-auto justify-start text-sm px-3 py-2 mb-2 rounded-xl hover:bg-slate-700 hover:bg-opacity-50 ${
+            tabId === activeTab ? 'bg-slate-600 bg-opacity-60' : 'bg-transparent'
+          }`}
+        >
+          {tabTitle}
+        </Button>
       </ContextMenu.Trigger>
       <ContextMenu.Content className="font-mono" variant="soft">
         <TextField.Root placeholder={tabTitle} value={newName} onChange={handleChange}

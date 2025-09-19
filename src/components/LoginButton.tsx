@@ -19,9 +19,10 @@ const LoginButton = () => {
     if (!isSignedIn) return (
         <Popover.Root>
             <Popover.Trigger>
-                <IconButton>
-                 <UserIcon width="25px" />
-                </IconButton>
+                <Button variant="soft" className="text-white font-mono w-full justify-start text-sm bg-slate-700 bg-opacity-60 rounded-xl">
+                    <UserIcon width="16px" className="mr-2" />
+                    Sign In
+                </Button>
             </Popover.Trigger>
             <Popover.Content width="300px">
                 <Flex gap="3">
@@ -39,13 +40,16 @@ const LoginButton = () => {
     return (
         <Popover.Root>
             <Popover.Trigger>
-                <Avatar
-                    size="2"
-                    src={`https://api.dicebear.com/8.x/fun-emoji/svg?seed=${user?.email}`}
-                    fallback="A"
-                    radius="full"
-                    className='grayscale'
-                />
+                <Button variant="soft" className="text-white font-mono w-full justify-start text-sm bg-slate-700 bg-opacity-60">
+                    <Avatar
+                        size="1"
+                        src={`https://api.dicebear.com/8.x/fun-emoji/svg?seed=${user?.email}`}
+                        fallback="A"
+                        radius="full"
+                        className='grayscale mr-2'
+                    />
+                    {user?.email?.split('@')[0] || 'User'}
+                </Button>
             </Popover.Trigger>
             <Popover.Content width="200px">
                 <div className='flex flex-col gap-2 font-mono'>

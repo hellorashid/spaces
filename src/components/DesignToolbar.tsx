@@ -40,7 +40,10 @@ function DesignToolbar() {
     return (
         <Popover.Root>
             <Popover.Trigger>
-                <SwatchIcon color="white" width={"20"} />
+                <Button variant="soft" className="text-white font-mono w-full justify-start text-sm">
+                    <SwatchIcon width="16px" className="mr-2" />
+                    Design
+                </Button>
             </Popover.Trigger>
             <Popover.Content width="250px" className="bg-opacity-80 bg-gray-900 backdrop-blur-md">
                 <div className="flex-1">

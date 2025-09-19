@@ -7,9 +7,9 @@ import { Resizable } from 're-resizable';
 import {
   Card, Flex, Button, TextField,
   Checkbox, IconButton, TextArea,
-  Inset,
+  Inset, Switch,
 } from "@radix-ui/themes";
-import { ComputerDesktopIcon, SparklesIcon, MoonIcon, SunIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { ComputerDesktopIcon, SparklesIcon, MoonIcon, SunIcon, XMarkIcon, PlusIcon, CameraIcon, MicrophoneIcon, PaperAirplaneIcon, ChatBubbleLeftIcon, SwatchIcon, CodeBracketIcon, DocumentTextIcon, PhotoIcon } from "@heroicons/react/24/outline";
 
 import { useAppContext } from "./utils/AppContext";
 
@@ -124,6 +124,58 @@ function Home() {
 
   const [showChat, setShowChat] = useState(false);
   const [showNew, setShowNew] = useState(false);
+  const [showPanel, setShowPanel] = useState(true);
+  const [isDesignMode, setIsDesignMode] = useState(false); // false = chat, true = design
+  const [chatMessages, setChatMessages] = useState([
+    {
+      id: 1,
+      type: 'user',
+      content: 'Can you help me create a todo list component?',
+      timestamp: new Date()
+    },
+    {
+      id: 2,
+      type: 'assistant',
+      content: 'I\'d be happy to help you create a todo list component! Here\'s a simple React component that includes adding, completing, and deleting todos.',
+      timestamp: new Date()
+    }
+  ]);
+  const [chatInput, setChatInput] = useState('');
+
+  const sendChatMessage = () => {
+    if (chatInput.trim() === '') return;
+
+    // Add user message
+    const userMessage = {
+      id: Date.now(),
+      type: 'user' as const,
+      content: chatInput.trim(),
+      timestamp: new Date()
+    };
+
+    setChatMessages(prev => [...prev, userMessage]);
+    setChatInput('');
+
+    // Add sample assistant response after a short delay
+    setTimeout(() => {
+      const assistantMessage = {
+        id: Date.now() + 1,
+        type: 'assistant' as const,
+        content: isDesignMode 
+          ? 'I can help you with design suggestions! What specific UI elements or styling would you like to work on?'
+          : 'I understand what you\'re looking for. Let me help you with that. Here\'s what I suggest...',
+        timestamp: new Date()
+      };
+      setChatMessages(prev => [...prev, assistantMessage]);
+    }, 1000);
+  };
+
+  const handleChatKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendChatMessage();
+    }
+  };
 
   const updateUI = async ({ prompt = '' }: { prompt: string }) => {
 
@@ -324,51 +376,80 @@ function Home() {
  
 
   return (
-    <section className={`task-home  w-screen h-screen lg:max-w-full p-2 flex flex-col max-h-screen ${isDark ? darkmode : ''} bg-opacity-90  `}>
+    <section className={`task-home w-screen h-screen lg:max-w-full flex max-h-screen ${isDark ? darkmode : ''} bg-opacity-90`}>
       <div className="absolute flex flex-col items-center justify-center h-screen w-screen bg-indigo-400 bg-opacity-40 backdrop-blur-lg z-50 right-0 top-0 sm:hidden ">
         <ComputerDesktopIcon className="h-16 w-16" />
         <h1 className="text-white font-serif text-2xl color-purple-200">pls open on desktop</h1>
       </div>
 
-      <div variant="surface" className={`  flex flex-row justify-between items-center p-2`}>
-        <div className="flex gap-2 items-center">
-          <Button variant="soft" className={` text-white  font-bold normal-case text-l`} onClick={debugeroo}>spaces.fun</Button>
-           <p className="font-mono text-sm opacity-50">alpha v{`${VERSION}`}</p>
+      {/* Left Sidebar */}
+      <div className="w-64 flex-shrink-0  flex flex-col p-4">
+        {/* Header section in sidebar */}
+        <div className="flex flex-col gap-3 mb-6 pb-4 border-b border-slate-700">
+          <Button variant="soft" className="text-white font-bold normal-case text-lg w-full justify-start rounded-xl" onClick={debugeroo}>spaces.fun</Button>
+          <p className="font-mono text-xs opacity-50 px-2">alpha v{`${VERSION}`}</p>
+          
+          {/* Pinned section */}
+          <div className="grid grid-cols-3 gap-2 px-2">
+            <div className="w-16 h-16 bg-slate-700 bg-opacity-50 rounded-xl flex items-center justify-center hover:bg-opacity-70 cursor-pointer transition-all">
+              <CodeBracketIcon width="20" height="20" className="text-white opacity-80" />
+            </div>
+            <div className="w-16 h-16 bg-slate-700 bg-opacity-50 rounded-xl flex items-center justify-center hover:bg-opacity-70 cursor-pointer transition-all">
+              <DocumentTextIcon width="20" height="20" className="text-white opacity-80" />
+            </div>
+            <div className="w-16 h-16 bg-slate-700 bg-opacity-50 rounded-xl flex items-center justify-center hover:bg-opacity-70 cursor-pointer transition-all">
+              <PhotoIcon width="20" height="20" className="text-white opacity-80" />
+            </div>
+          </div>
         </div>
-        <div className="flex flex-row items-center gap-2">
+
+        {/* Tabs section in sidebar */}
+        <div className="flex flex-col gap-2 text-white flex-1">
+          <h3 className="text-sm font-medium opacity-70 mb-2 px-2">Spaces</h3>
+          <div className="flex flex-col px-0">
+            {spaces?.map((tab) => {
+              return <TabButton
+                key={tab.id}
+                tabId={tab.id}
+                tabTitle={tab.title}
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+                updateTabTitle={updateTabName}
+                archiveTab={archiveTab}
+              />
+            })}
+          </div>
+          <Button variant="ghost" className="text-white mt-3  w-auto justify-start px-3 py-2 rounded-xl hover:bg-slate-700 hover:bg-opacity-50 bg-transparent" onClick={() => newTab()}>+ New Space </Button>
+        </div>
+
+        {/* Bottom actions */}
+        <div className="flex flex-col gap-2 pt-4 border-t border-slate-700">
           <Feedback />
-          <DesignToolbar />
+          {/* <DesignToolbar /> */}
           <LoginButton />
         </div>
       </div>
 
-      <div className="flex justify-start items-center p-1 gap-2 text-white">
-        {spaces?.map((tab) => {
-          return <TabButton
-            key={tab.id}
-            tabId={tab.id}
-            tabTitle={tab.title}
-            activeTab={activeTab}
-            setActiveTab={setActiveTab}
-            updateTabTitle={updateTabName}
-            archiveTab={archiveTab}
-          />
-        })}
-        <Button variant="soft" className="text-white" onClick={() => newTab()}> + </Button>
-
-        <div className="absolute right-4 gap-2 flex">
-          {/* <Button onClick={() => setShowChat(!showChat)} className="font-mono" variant="outline" highContrast={true}> chat </Button> */}
-          {/* <Button onClick={() => setShowEditor(!showEditor)} className="font-mono" variant="outline" highContrast={true}> code </Button> */}
-          {/* <Button variant="surface" className="" onClick={() => newCard()}>add page +</Button> */}
-        </div>
-
-      </div>
-      <div className="flex flex-row flex-1 overflow-scroll  rounded p-2 justify-center" >
+      {/* Main Body */}
+      <div className="flex-1 flex flex-col overflow-hidden m-2 rounded-md bg-slate-950 bg-opacity-60 ">
+        {/* Top bar with chat toggle when panel is closed */}
+        {!showPanel && (
+          <div className="flex justify-end p-2">
+            <IconButton 
+              variant="ghost" 
+              className="opacity-70 hover:opacity-100" 
+              onClick={() => setShowPanel(true)}
+            >
+              <ChatBubbleLeftIcon width="20" height="20" className="text-white" />
+            </IconButton>
+          </div>
+        )}
+        <div className="flex flex-row flex-1 overflow-hidden rounded p-2 justify-center">
 
         {curr_space_index > -1 && Object.entries(spaces[curr_space_index]?.cards).length === 0 ?
           <CreatePromptPage updateUI={updateUI} fetching={fetching} newCard={newCard} />
           :
-          <div className="flex-1 flex justify-center overflow-x-auto gap-4">
+          <div className="flex-1 flex justify-center overflow-hidden gap-4">
             {(curr_space_index > -1) && Object.entries(spaces[curr_space_index]?.cards)?.map(([key, value]) => {
               return ( 
                 <Resizable minWidth={value.type == "component" ? 600 : 300} className="flex-none w-fit max-w-full min-w-96 h-full" key={`${activeTab}-${key}`} >
@@ -399,10 +480,99 @@ function Home() {
 
           </div>
         }
-
-
-
+        </div>
       </div>
+
+      {/* Right Panel */}
+      {showPanel && (
+        <div className="w-72 flex-shrink-0 bg-slate-900 bg-opacity-60 flex flex-col">
+          {/* Header */}
+          <div className="p-4 pb-0">
+            <div className="flex justify-between items-center mb-4 pb-2 border-b border-slate-700">
+              <h3 className="text-sm font-medium opacity-70 text-white">Chat</h3>
+              <IconButton 
+                variant="ghost" 
+                className="opacity-70 hover:opacity-100" 
+                onClick={() => setShowPanel(false)}
+              >
+                <XMarkIcon width="16" height="16" />
+              </IconButton>
+            </div>
+          </div>
+
+          {/* Chat Messages Area */}
+          <div className="flex-1 overflow-y-auto px-4">
+            <div className="space-y-4 py-4 flex flex-col">
+              {chatMessages.length === 0 ? (
+                <div className="text-xs opacity-60 text-center py-8 text-white">
+                  Start a conversation with AI
+                </div>
+              ) : (
+                chatMessages.map((message) => (
+                  <div key={message.id} className={`flex ${message.type === 'user' ? 'justify-end' : 'justify-start'}`}>
+                    <div className={` py-2 ${
+                      message.type === 'user' 
+                        ? 'bg-slate-700 text-white rounded-2xl ml-4 max-w-[80%] px-2 ' 
+                        : 'text-white mr-4'
+                    }`}>
+                      <p className="text-sm leading-relaxed">{message.content}</p>
+                      <div className="text-xs opacity-60 mt-1">
+                        {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+              <div ref={(el) => el?.scrollIntoView({ behavior: 'smooth' })} />
+            </div>
+          </div>
+          
+          {/* Chat Input - Fixed at bottom */}
+          <div className="p-2 pt-0 ">
+            <div className="bg-slate-800 bg-opacity-50 rounded-xl border border-slate-600 p-2">
+                <TextArea
+                  placeholder="Wassup?"
+                  className="w-full bg-transparent text-white text-sm resize-none border-0 outline-none mb-3 focus:border-0 focus:outline-none focus:ring-0"
+                  rows={2}
+                  style={{ border: 'none', boxShadow: 'none' }}
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  onKeyDown={handleChatKeyDown}
+                />
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Switch 
+                    checked={isDesignMode} 
+                    onCheckedChange={setIsDesignMode}
+                    size="1"
+                    className="relative"
+                  >
+                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                      {isDesignMode ? (
+                        <SwatchIcon width="12" height="12" className="text-white" />
+                      ) : (
+                        <ChatBubbleLeftIcon width="12" height="12" className="text-white" />
+                      )}
+                    </div>
+                  </Switch>
+                  <span className="text-xs text-white opacity-70">
+                    {isDesignMode ? 'Design' : 'Chat'}
+                  </span>
+                </div>
+                <IconButton 
+                  variant="ghost" 
+                  size="1" 
+                  className="opacity-60 hover:opacity-100"
+                  onClick={sendChatMessage}
+                >
+                  <PaperAirplaneIcon width="16" height="16" />
+                </IconButton>
+              </div>
+              </div>
+            </div>
+          </div>
+
+      )}
 
       {/* <footer className="font-mono text-sm ml-2 absolute bottom-1 opacity-60 hover:opacity-100 left-2">
         <p>alpha ~ v{`${VERSION}`}</p>
