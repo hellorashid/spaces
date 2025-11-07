@@ -16,7 +16,7 @@ function Feedback() {
 
         setIsLoading(true);
 
-        const base_url = import.meta.env.PROD ? 'https://api.spaces.fun' : 'http://localhost:3003'
+        const base_url = import.meta.env.VITE_SERVER_URL || 'https://api.spaces.fun'
         await fetch( `${base_url}/feedback` , {
             method: 'POST',
             headers: {

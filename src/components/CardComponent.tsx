@@ -56,22 +56,16 @@ function CardComponent({
   };
 
   const updateCompUI = async ({prompt} : {prompt : string}) => {
+    console.log('🚀 updateCompUI called with:', { prompt, cardId: id });
 
-
-    // console.log({id, value, activeTab})
-    // return
-    
-    // setFetching(true);
-    // setFetchingTab(activeTab)
-    // const current_tab = activeTab
     const msg_prompt = prompt
 
     if (msg_prompt === '') {
-      console.log('empty prompt')
-      // setFetching(false);
-      // setFetchingTab('')
+      console.log('⚠️ Empty prompt provided, aborting request');
       return;
     }
+
+    console.log('📝 Setting fetching state for card:', id);
     setFetchingCard(id);
 
     const messages = [
@@ -104,37 +98,111 @@ function CardComponent({
       },
     ]
 
-    // console.log({ messages })
+    console.log('📤 Prepared messages for API:', { messages });
 
-    const base_url = import.meta.env.PROD ? 'https://api.spaces.fun' : 'http://localhost:3003'
-    const resp = await fetch(`${base_url}/generate`,
-      {
-        method: "POST",
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ messages })
+    const base_url = import.meta.env.VITE_SERVER_URL || 'https://api.spaces.fun'
+    const full_url = `${base_url}/generate`;
+    
+    console.log('🌐 Making request to:', full_url);
+    console.log('🔧 Environment variables:', {
+      VITE_SERVER_URL: import.meta.env.VITE_SERVER_URL,
+      NODE_ENV: import.meta.env.NODE_ENV,
+      MODE: import.meta.env.MODE
+    });
+
+    const requestOptions = {
+      method: "POST",
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ messages })
+    };
+
+    console.log('📋 Request options:', requestOptions);
+
+    try {
+      console.log('⏳ Starting fetch request...');
+      const response = await fetch(full_url, requestOptions);
+      
+      console.log('📥 Response received:', {
+        status: response.status,
+        statusText: response.statusText,
+        ok: response.ok,
+        headers: Object.fromEntries(response.headers.entries()),
+        url: response.url,
+        type: response.type,
+        redirected: response.redirected
+      });
+
+      if (!response.ok) {
+        console.error('❌ Response not OK:', {
+          status: response.status,
+          statusText: response.statusText,
+          headers: Object.fromEntries(response.headers.entries())
+        });
+        
+        // Try to get error text from response
+        let errorText = '';
+        try {
+          errorText = await response.text();
+          console.error('📄 Error response body:', errorText);
+        } catch (textError) {
+          console.error('❌ Could not read error response body:', textError);
+        }
+        
+        throw new Error(`HTTP ${response.status}: ${response.statusText}${errorText ? ` - ${errorText}` : ''}`);
       }
-    ).then((response) => {
-      return response.json();
-    }).catch((err) => {
-      console.log(err);
-    })
 
-    if (resp.resp) {
-      const comp = removeWrapper(resp.resp.content[0].text);
-      setCompCode(comp);
+      console.log('✅ Response OK, parsing JSON...');
+      const resp = await response.json();
+      console.log('📊 Parsed response:', resp);
 
-      const currentCard = value;
-      const updatedCard = { ...currentCard, component_code: comp }
+      if (resp && resp.resp) {
+        console.log('✨ Valid response received, processing component code...');
+        console.log('🔍 Raw component from API:', resp.resp.content[0].text);
+        
+        const comp = removeWrapper(resp.resp.content[0].text);
+        console.log('🧹 Cleaned component code:', comp);
+        
+        setCompCode(comp);
 
-      updateCard(id, updatedCard)
+        const currentCard = value;
+        const updatedCard = { ...currentCard, component_code: comp }
+        console.log('💾 Updating card:', { cardId: id, updatedCard });
+
+        updateCard(id, updatedCard)
+        console.log('✅ Card updated successfully');
+      } else {
+        console.error('❌ Invalid response structure:', resp);
+        console.error('Expected resp.resp to exist, but got:', typeof resp?.resp);
+      }
+
+    } catch (error) {
+      console.error('💥 Fetch error occurred:', error);
+      console.error('🔍 Error details:', {
+        name: error.name,
+        message: error.message,
+        stack: error.stack,
+        cause: error.cause
+      });
+      
+      // Check if it's a CORS error
+      if (error.message.includes('Failed to fetch') || error.message.includes('CORS')) {
+        console.error('🚫 CORS Error detected! This usually means:');
+        console.error('   1. The server is not running');
+        console.error('   2. The server is not configured to allow requests from this origin');
+        console.error('   3. The URL is incorrect');
+        console.error('   Current origin:', window.location.origin);
+        console.error('   Target URL:', full_url);
+      }
+      
+      // Re-throw the error so it can be handled by calling code if needed
+      throw error;
+    } finally {
+      console.log('🏁 Cleaning up: resetting fetching state');
+      setFetchingCard('');
+      setEmptyPrompt('');
     }
-
- 
-    setFetchingCard('')
-    setEmptyPrompt('');
-    // console.log(resp);
   }
 
 

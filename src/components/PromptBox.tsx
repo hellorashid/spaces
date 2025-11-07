@@ -8,9 +8,23 @@ const PromptBox = ({ fetching, updateUI } : { fetching: boolean, updateUI: Funct
     setPrompt(event.target.value);
   };
 
-  const handleSubmit = () => {
-    updateUI({ prompt });
-    setPrompt('');
+  const handleSubmit = async () => {
+    console.log('🎯 PromptBox handleSubmit called with prompt:', prompt);
+    
+    try {
+      await updateUI({ prompt });
+      setPrompt('');
+      console.log('✅ PromptBox: updateUI completed successfully');
+    } catch (error) {
+      console.error('💥 PromptBox: Error in updateUI:', error);
+      console.error('🔍 PromptBox error details:', {
+        name: error.name,
+        message: error.message,
+        stack: error.stack
+      });
+      // Keep the prompt in case user wants to retry
+      console.log('🔄 Keeping prompt for potential retry:', prompt);
+    }
   }
 
   return (

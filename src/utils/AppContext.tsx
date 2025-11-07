@@ -24,18 +24,30 @@ export function AppProvider({children, project_id}: {children: React.ReactNode, 
     const [isLoaded, setIsLoaded] = useState(false)
     const [theme, setTheme] = useState<Theme>({appearance: "dark"})
 
-
+    // Load theme from localStorage on mount
     useEffect(() => {
-  
+        const savedTheme = localStorage.getItem('spaces_theme')
+        if (savedTheme) {
+            try {
+                const parsedTheme = JSON.parse(savedTheme)
+                setTheme(parsedTheme)
+            } catch (error) {
+                console.error('Error parsing saved theme:', error)
+            }
+        }
     }, [])
 
-
+    // Save theme to localStorage whenever it changes
+    const updateTheme = (newTheme: Theme) => {
+        setTheme(newTheme)
+        localStorage.setItem('spaces_theme', JSON.stringify(newTheme))
+    }
 
     return (
     <AppContext.Provider value={{
         unicorn: "🦄",
         theme: theme,
-        setTheme: setTheme
+        setTheme: updateTheme
     }}>
     {children}
     </AppContext.Provider>

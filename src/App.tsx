@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import { useState, useEffect, useMemo, useRef, useCallback} from "react";
 import Dexie from "dexie";
 import { useLiveQuery } from "dexie-react-hooks"
 import { motion } from "framer-motion"
@@ -7,7 +7,7 @@ import { Resizable } from 're-resizable';
 import {
   Card, Flex, Button, TextField,
   Checkbox, IconButton, TextArea,
-  Inset, Switch,
+  Inset, Switch, Popover, SegmentedControl,
 } from "@radix-ui/themes";
 import { ComputerDesktopIcon, SparklesIcon, MoonIcon, SunIcon, XMarkIcon, PlusIcon, CameraIcon, MicrophoneIcon, PaperAirplaneIcon, ChatBubbleLeftIcon, SwatchIcon, CodeBracketIcon, DocumentTextIcon, PhotoIcon } from "@heroicons/react/24/outline";
 
@@ -18,15 +18,10 @@ import DesignToolbar from "@/components/DesignToolbar";
 import CreatePromptPage from "@/components/CreatePromptPage";
 import Feedback from "@/components/Feedback";
 import { TabButton } from "./components/TabButton";
-import ChatUI from "@/components/ChatUI";
 import CardComponent from "@/components/CardComponent";
 
 // import { Tldraw } from 'tldraw'
 // import 'tldraw/tldraw.css'
-
-// import ReactFlow, { Controls, Background, Handle, Position, NodeResizer } from 'reactflow';
-// import 'reactflow/dist/style.css';
-
 
 const invite_codes = ['gtfol', 'YCS24', 'ycs24', 'aiux']
 const VERSION = '0.28'
@@ -37,6 +32,24 @@ const VERSION_UPDATES = {
   }
 }
 
+// Function to generate a random emoji
+const getRandomEmoji = () => {
+  const emojis = ['🎨', '🚀', '✨', '💡', '🌟', '🎯', '🔥', '💻', '📝', '🎪', '🌈', '⚡', '🎭', '🎬', '🎮', '📚', '🔮', '🎵', '🎸', '🎤', '🏆', '🎁', '🎊', '🎉', '🎈', '🎀', '🦄', '🐉', '🦋', '🌙', '⭐', '☀️', '🌊', '🌴', '🌸', '🌺', '🌻', '🌷', '🌹', '🌵', '🍀', '🌿', '🍄', '🌲', '🌳', '🌾', '🍁', '🍂', '🍃', '🍇', '🍈', '🍉', '🍊', '🍋', '🍌', '🍍', '🍎', '🍏', '🍐', '🍑', '🍒', '🍓', '🥝', '🍅', '🥥', '🥑', '🥦', '🥬', '🥭', '🥯', '🥐', '🥒', '🥓', '🥔', '🥕', '🥖', '🥗', '🥘', '🥙', '🥚', '🥛', '🥜', '🥞', '🥟', '🥠', '🥡', '🥢', '🥣', '🥤', '🥧', '🥨', '🥩', '🥪', '🥫', '🥰', '🥳', '🦀', '🦁', '🦂', '🦃', '🦄', '🦅', '🦆', '🦇', '🦈', '🦉', '🦊', '🦋', '🦌', '🦍', '🦎', '🦏', '🦐', '🦑', '🦒', '🦓', '🦔', '🦕', '🦖', '🦗', '🦘', '🦙', '🦚', '🦛', '🦜', '🦝', '🦞', '🦟', '🦡', '🦢', '🧀', '🧁', '🧂', '🧃', '🧄', '🧅', '🧆', '🧇', '🧈', '🧉', '🧊', '🧋', '🧍', '🧎', '🧏', '🧐', '🧑', '🧒', '🧓', '🧔', '🧕', '🧖', '🧗', '🧘', '🧙', '🧚', '🧛', '🧜', '🧝', '🧞', '🧟', '🧠', '🧡', '🧢', '🧣', '🧤', '🧥', '🧦', '🧧', '🧨', '🧩', '🧪', '🧫', '🧬', '🧭', '🧮', '🧯', '🧰', '🧱', '🧲', '🧳', '🧴', '🧵', '🧶', '🧷', '🧸', '🧹', '🧺', '🧻', '🧼', '🧽', '🧾', '🧿', '🪀', '🪁', '🪂', '🪃', '🪄', '🪅', '🪆', '🪇', '🪈', '🪉', '🪊', '🪐', '🪑', '🪒', '🪓', '🪔', '🪕', '🪖', '🪗', '🪘', '🪙', '🪚', '🪛', '🪜', '🪝', '🪞', '🪟', '🪠', '🪡', '🪢', '🪣', '🪤', '🪥', '🪦', '🪧', '🪨', '🪩', '🪪', '🪫', '🪬', '🪭', '🪮', '🪯', '🪰', '🪱', '🪲', '🪳', '🪴', '🪵', '🪶', '🪷', '🪸', '🪹', '🪺', '🪻', '🪼', '🪽', '🪾', '🪿', '🫀', '🫁', '🫂', '🫃', '🫄', '🫅', '🫆', '🫇', '🫈', '🫉', '🫊', '🫋', '🫌', '🫍', '🫎', '🫏', '🫐', '🫑', '🫒', '🫓', '🫔', '🫕', '🫖', '🫗', '🫘', '🫙', '🫚', '🫛', '🫜', '🫝', '🫞', '🫟', '🫠', '🫡', '🫢', '🫣', '🫤', '🫥', '🫦', '🫧', '🫨', '🫩', '🫪', '🫫', '🫬', '🫭', '🫮', '🫯', '🫰', '🫱', '🫲', '🫳', '🫴', '🫵', '🫶', '🫷', '🫸', '🫹', '🫺', '🫻', '🫼', '🫽', '🫾', '🫿'];
+  return emojis[Math.floor(Math.random() * emojis.length)];
+}
+
+// Function to get a consistent emoji for a space ID (for spaces without stored icons)
+const getEmojiForSpace = (spaceId) => {
+  const emojis = ['🎨', '🚀', '✨', '💡', '🌟', '🎯', '🔥', '💻', '📝', '🎪', '🌈', '⚡', '🎭', '🎬', '🎮', '📚', '🔮', '🎵', '🎸', '🎤', '🏆', '🎁', '🎊', '🎉', '🎈', '🎀', '🦄', '🐉', '🦋', '🌙', '⭐', '☀️', '🌊', '🌴', '🌸', '🌺', '🌻', '🌷', '🌹', '🌵', '🍀', '🌿', '🍄', '🌲', '🌳', '🌾', '🍁', '🍂', '🍃', '🍇', '🍈', '🍉', '🍊', '🍋', '🍌', '🍍', '🍎', '🍏', '🍐', '🍑', '🍒', '🍓', '🥝', '🍅', '🥥', '🥑', '🥦', '🥬', '🥭', '🥯', '🥐', '🥒', '🥓', '🥔', '🥕', '🥖', '🥗', '🥘', '🥙', '🥚', '🥛', '🥜', '🥞', '🥟', '🥠', '🥡', '🥢', '🥣', '🥤', '🥧', '🥨', '🥩', '🥪', '🥫', '🥰', '🥳', '🦀', '🦁', '🦂', '🦃', '🦄', '🦅', '🦆', '🦇', '🦈', '🦉', '🦊', '🦋', '🦌', '🦍', '🦎', '🦏', '🦐', '🦑', '🦒', '🦓', '🦔', '🦕', '🦖', '🦗', '🦘', '🦙', '🦚', '🦛', '🦜', '🦝', '🦞', '🦟', '🦡', '🦢', '🧀', '🧁', '🧂', '🧃', '🧄', '🧅', '🧆', '🧇', '🧈', '🧉', '🧊', '🧋', '🧍', '🧎', '🧏', '🧐', '🧑', '🧒', '🧓', '🧔', '🧕', '🧖', '🧗', '🧘', '🧙', '🧚', '🧛', '🧜', '🧝', '🧞', '🧟', '🧠', '🧡', '🧢', '🧣', '🧤', '🧥', '🧦', '🧧', '🧨', '🧩', '🧪', '🧫', '🧬', '🧭', '🧮', '🧯', '🧰', '🧱', '🧲', '🧳', '🧴', '🧵', '🧶', '🧷', '🧸', '🧹', '🧺', '🧻', '🧼', '🧽', '🧾', '🧿', '🪀', '🪁', '🪂', '🪃', '🪄', '🪅', '🪆', '🪇', '🪈', '🪉', '🪊', '🪐', '🪑', '🪒', '🪓', '🪔', '🪕', '🪖', '🪗', '🪘', '🪙', '🪚', '🪛', '🪜', '🪝', '🪞', '🪟', '🪠', '🪡', '🪢', '🪣', '🪤', '🪥', '🪦', '🪧', '🪨', '🪩', '🪪', '🪫', '🪬', '🪭', '🪮', '🪯', '🪰', '🪱', '🪲', '🪳', '🪴', '🪵', '🪶', '🪷', '🪸', '🪹', '🪺', '🪻', '🪼', '🪽', '🪾', '🪿', '🫀', '🫁', '🫂', '🫃', '🫄', '🫅', '🫆', '🫇', '🫈', '🫉', '🫊', '🫋', '🫌', '🫍', '🫎', '🫏', '🫐', '🫑', '🫒', '🫓', '🫔', '🫕', '🫖', '🫗', '🫘', '🫙', '🫚', '🫛', '🫜', '🫝', '🫞', '🫟', '🫠', '🫡', '🫢', '🫣', '🫤', '🫥', '🫦', '🫧', '🫨', '🫩', '🫪', '🫫', '🫬', '🫭', '🫮', '🫯', '🫰', '🫱', '🫲', '🫳', '🫴', '🫵', '🫶', '🫷', '🫸', '🫹', '🫺', '🫻', '🫼', '🫽', '🫾', '🫿'];
+  // Simple hash function to get consistent emoji for a space ID
+  let hash = 0;
+  const idString = String(spaceId);
+  for (let i = 0; i < idString.length; i++) {
+    hash = ((hash << 5) - hash) + idString.charCodeAt(i);
+    hash = hash & hash; // Convert to 32bit integer
+  }
+  return emojis[Math.abs(hash) % emojis.length];
+}
 
 const DEV = ({ children }) => {
   if (import.meta.env.DEV) {
@@ -111,7 +124,7 @@ const SingleCard = ({id, value, deleteCard, activeTab, updateCard, fetchingCard,
 
 
 function Home() {
-  const { theme } = useAppContext()
+  const { theme, setTheme } = useAppContext()
   const spaces = useLiveQuery(() => db.spaces.toArray(), []);
   const [activeTab, setActiveTab] = useState(db.spaces[0]?.id);
   const [fetching, setFetching] = useState(false);
@@ -126,24 +139,13 @@ function Home() {
   const [showNew, setShowNew] = useState(false);
   const [showPanel, setShowPanel] = useState(true);
   const [isDesignMode, setIsDesignMode] = useState(false); // false = chat, true = design
-  const [chatMessages, setChatMessages] = useState([
-    {
-      id: 1,
-      type: 'user',
-      content: 'Can you help me create a todo list component?',
-      timestamp: new Date()
-    },
-    {
-      id: 2,
-      type: 'assistant',
-      content: 'I\'d be happy to help you create a todo list component! Here\'s a simple React component that includes adding, completing, and deleting todos.',
-      timestamp: new Date()
-    }
-  ]);
+  const [chatMessages, setChatMessages] = useState([]);
   const [chatInput, setChatInput] = useState('');
+  const [isChatLoading, setIsChatLoading] = useState(false);
+  const [designMode, setDesignMode] = useState(theme.appearance || "dark");
 
-  const sendChatMessage = () => {
-    if (chatInput.trim() === '') return;
+  const sendChatMessage = async () => {
+    if (chatInput.trim() === '' || isChatLoading) return;
 
     // Add user message
     const userMessage = {
@@ -154,20 +156,69 @@ function Home() {
     };
 
     setChatMessages(prev => [...prev, userMessage]);
+    const currentInput = chatInput.trim();
     setChatInput('');
+    setIsChatLoading(true);
 
-    // Add sample assistant response after a short delay
-    setTimeout(() => {
-      const assistantMessage = {
+    try {
+      // Convert chat messages to API format
+      const updatedMessages = [...chatMessages, userMessage];
+      const apiMessages = updatedMessages.map(msg => ({
+        role: msg.type === 'user' ? 'user' : 'assistant',
+        content: [{
+          type: 'text',
+          text: msg.content
+        }]
+      }));
+
+      const base_url = import.meta.env.VITE_SERVER_URL || 'https://api.spaces.fun';
+      const response = await fetch(`${base_url}/ask`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ messages: apiMessages })
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const resp = await response.json();
+      console.log('API Response:', resp);
+
+      if (resp.resp && resp.resp.content && resp.resp.content[0]) {
+        const assistantMessage = {
+          id: Date.now() + 1,
+          type: 'assistant' as const,
+          content: resp.resp.content[0].text,
+          timestamp: new Date()
+        };
+        setChatMessages(prev => [...prev, assistantMessage]);
+      } else {
+        console.error('Unexpected response format:', resp);
+        // Add error message to chat
+        const errorMessage = {
+          id: Date.now() + 1,
+          type: 'assistant' as const,
+          content: 'Sorry, I encountered an error. Please try again.',
+          timestamp: new Date()
+        };
+        setChatMessages(prev => [...prev, errorMessage]);
+      }
+    } catch (error) {
+      console.error('Error calling API:', error);
+      // Add error message to chat
+      const errorMessage = {
         id: Date.now() + 1,
         type: 'assistant' as const,
-        content: isDesignMode 
-          ? 'I can help you with design suggestions! What specific UI elements or styling would you like to work on?'
-          : 'I understand what you\'re looking for. Let me help you with that. Here\'s what I suggest...',
+        content: 'Sorry, I couldn\'t connect to the server. Please try again.',
         timestamp: new Date()
       };
-      setChatMessages(prev => [...prev, assistantMessage]);
-    }, 1000);
+      setChatMessages(prev => [...prev, errorMessage]);
+    } finally {
+      setIsChatLoading(false);
+    }
   };
 
   const handleChatKeyDown = (e: React.KeyboardEvent) => {
@@ -221,7 +272,7 @@ function Home() {
     ]
 
     console.log({ messages })
-    const base_url = import.meta.env.PROD ? 'https://api.spaces.fun' : 'http://localhost:3003'
+    const base_url = import.meta.env.VITE_SERVER_URL || 'https://api.spaces.fun'
     const resp = await fetch(`${base_url}/generate`,
       {
         method: "POST",
@@ -265,7 +316,9 @@ function Home() {
   useEffect(() => {
     if (spaces?.length === 0) {
       db.spaces.add({
-        title: 'welcome', cards: {
+        title: 'welcome', 
+        icon: getRandomEmoji(),
+        cards: {
           welcome: {
             component_code: WelcomeComponent,
             type: 'component',
@@ -285,7 +338,7 @@ function Home() {
     const timestamp = Date.now();
     const randomId = timestamp
     const key = 'untitled' + spaces.length
-    db.spaces.add({ title: key, id: randomId, cards: {} })
+    db.spaces.add({ title: key, id: randomId, icon: getRandomEmoji(), cards: {} })
     setActiveTab(randomId);
   }
 
@@ -337,13 +390,6 @@ function Home() {
   const curr_space_index = spaces?.findIndex((space) => space.id === activeTab)
   const debugeroo = () => {
     console.log(spaces)
-
-    // Object.entries(spaces[curr_space_index]?.cards)?.map(([key, value]) => {
-    //   console.log({ key, value })
-    // })
-
-
-
   }
 
   // const darkmode = `bg-slate-900 `
@@ -373,8 +419,6 @@ function Home() {
     },
   ];
 
- 
-
   return (
     <section className={`task-home w-screen h-screen lg:max-w-full flex max-h-screen ${isDark ? darkmode : ''} bg-opacity-90`}>
       <div className="absolute flex flex-col items-center justify-center h-screen w-screen bg-indigo-400 bg-opacity-40 backdrop-blur-lg z-50 right-0 top-0 sm:hidden ">
@@ -385,27 +429,27 @@ function Home() {
       {/* Left Sidebar */}
       <div className="w-64 flex-shrink-0  flex flex-col p-4">
         {/* Header section in sidebar */}
-        <div className="flex flex-col gap-3 mb-6 pb-4 border-b border-slate-700">
-          <Button variant="soft" className="text-white font-bold normal-case text-lg w-full justify-start rounded-xl" onClick={debugeroo}>spaces.fun</Button>
-          <p className="font-mono text-xs opacity-50 px-2">alpha v{`${VERSION}`}</p>
+        <div className={`flex flex-col gap-3 mb-6 pb-4 border-b ${isDark ? 'border-slate-700' : 'border-gray-300'}`}>
+          <Button variant="soft" className={`${isDark ? 'text-white' : 'text-gray-900'} font-bold normal-case text-lg w-full justify-start rounded-xl`} onClick={debugeroo}>spaces.fun</Button>
+          <p className={`font-mono text-xs opacity-50 px-2 ${isDark ? 'text-white' : 'text-gray-600'}`}>alpha v{`${VERSION}`}</p>
           
-          {/* Pinned section */}
-          <div className="grid grid-cols-3 gap-2 px-2">
-            <div className="w-16 h-16 bg-slate-700 bg-opacity-50 rounded-xl flex items-center justify-center hover:bg-opacity-70 cursor-pointer transition-all">
-              <CodeBracketIcon width="20" height="20" className="text-white opacity-80" />
+          {/* Pinned section - hidden for now */}
+          {/* <div className="grid grid-cols-3 gap-2 px-2">
+            <div className={`w-16 h-16 ${isDark ? 'bg-slate-700 bg-opacity-50 hover:bg-opacity-70' : 'bg-gray-200 bg-opacity-50 hover:bg-opacity-70'} rounded-xl flex items-center justify-center cursor-pointer transition-all`}>
+              <CodeBracketIcon width="20" height="20" className={`${isDark ? 'text-white' : 'text-gray-700'} opacity-80`} />
             </div>
-            <div className="w-16 h-16 bg-slate-700 bg-opacity-50 rounded-xl flex items-center justify-center hover:bg-opacity-70 cursor-pointer transition-all">
-              <DocumentTextIcon width="20" height="20" className="text-white opacity-80" />
+            <div className={`w-16 h-16 ${isDark ? 'bg-slate-700 bg-opacity-50 hover:bg-opacity-70' : 'bg-gray-200 bg-opacity-50 hover:bg-opacity-70'} rounded-xl flex items-center justify-center cursor-pointer transition-all`}>
+              <DocumentTextIcon width="20" height="20" className={`${isDark ? 'text-white' : 'text-gray-700'} opacity-80`} />
             </div>
-            <div className="w-16 h-16 bg-slate-700 bg-opacity-50 rounded-xl flex items-center justify-center hover:bg-opacity-70 cursor-pointer transition-all">
-              <PhotoIcon width="20" height="20" className="text-white opacity-80" />
+            <div className={`w-16 h-16 ${isDark ? 'bg-slate-700 bg-opacity-50 hover:bg-opacity-70' : 'bg-gray-200 bg-opacity-50 hover:bg-opacity-70'} rounded-xl flex items-center justify-center cursor-pointer transition-all`}>
+              <PhotoIcon width="20" height="20" className={`${isDark ? 'text-white' : 'text-gray-700'} opacity-80`} />
             </div>
-          </div>
+          </div> */}
         </div>
 
         {/* Tabs section in sidebar */}
-        <div className="flex flex-col gap-2 text-white flex-1">
-          <h3 className="text-sm font-medium opacity-70 mb-2 px-2">Spaces</h3>
+        <div className={`flex flex-col gap-2 ${isDark ? 'text-white' : 'text-gray-900'} flex-1`}>
+          <h3 className={`text-sm font-medium opacity-70 mb-2 px-2 ${isDark ? 'text-white' : 'text-gray-700'}`}>Spaces</h3>
           <div className="flex flex-col px-0">
             {spaces?.map((tab) => {
               return <TabButton
@@ -416,14 +460,18 @@ function Home() {
                 setActiveTab={setActiveTab}
                 updateTabTitle={updateTabName}
                 archiveTab={archiveTab}
+                icon={tab.icon || getEmojiForSpace(tab.id)}
               />
             })}
+            <Button variant="ghost" className={`${isDark ? 'text-white hover:bg-slate-700' : 'text-gray-900 hover:bg-gray-200'} w-auto justify-start text-sm px-3 py-2 mb-2 rounded-xl hover:bg-opacity-50 bg-transparent`} onClick={() => newTab()}>
+              <PlusIcon width={16} height={16} className={`mr-2 ${isDark ? 'text-white' : 'text-gray-900'}`} />
+              New Space
+            </Button>
           </div>
-          <Button variant="ghost" className="text-white mt-3  w-auto justify-start px-3 py-2 rounded-xl hover:bg-slate-700 hover:bg-opacity-50 bg-transparent" onClick={() => newTab()}>+ New Space </Button>
         </div>
 
         {/* Bottom actions */}
-        <div className="flex flex-col gap-2 pt-4 border-t border-slate-700">
+        <div className={`flex flex-col gap-2 pt-4 border-t ${isDark ? 'border-slate-700' : 'border-gray-300'}`}>
           <Feedback />
           {/* <DesignToolbar /> */}
           <LoginButton />
@@ -431,7 +479,7 @@ function Home() {
       </div>
 
       {/* Main Body */}
-      <div className="flex-1 flex flex-col overflow-hidden m-2 rounded-md bg-slate-950 bg-opacity-60 ">
+      <div className={`flex-1 flex flex-col overflow-hidden m-2 rounded-md ${isDark ? 'bg-slate-950 bg-opacity-60' : 'bg-gray-100 bg-opacity-60'}`}>
         {/* Top bar with chat toggle when panel is closed */}
         {!showPanel && (
           <div className="flex justify-end p-2">
@@ -440,7 +488,7 @@ function Home() {
               className="opacity-70 hover:opacity-100" 
               onClick={() => setShowPanel(true)}
             >
-              <ChatBubbleLeftIcon width="20" height="20" className="text-white" />
+              <ChatBubbleLeftIcon width="20" height="20" className={isDark ? 'text-white' : 'text-gray-700'} />
             </IconButton>
           </div>
         )}
@@ -485,18 +533,50 @@ function Home() {
 
       {/* Right Panel */}
       {showPanel && (
-        <div className="w-72 flex-shrink-0 bg-slate-900 bg-opacity-60 flex flex-col">
+        <div className="w-72 flex-shrink-0 flex flex-col">
           {/* Header */}
           <div className="p-4 pb-0">
-            <div className="flex justify-between items-center mb-4 pb-2 border-b border-slate-700">
-              <h3 className="text-sm font-medium opacity-70 text-white">Chat</h3>
-              <IconButton 
-                variant="ghost" 
-                className="opacity-70 hover:opacity-100" 
-                onClick={() => setShowPanel(false)}
-              >
-                <XMarkIcon width="16" height="16" />
-              </IconButton>
+            <div className={`flex justify-between items-center mb-4 pb-2 border-b ${isDark ? 'border-slate-700' : 'border-gray-300'}`}>
+              <h3 className={`text-sm font-medium opacity-70 ${isDark ? 'text-white' : 'text-gray-900'}`}>Chat</h3>
+              <div className="flex items-center gap-1">
+                <Popover.Root>
+                  <Popover.Trigger>
+                    <IconButton 
+                      variant="ghost" 
+                      className="opacity-70 hover:opacity-100"
+                    >
+                      <SwatchIcon width="16" height="16" className={isDark ? 'text-white' : 'text-gray-700'} />
+                    </IconButton>
+                  </Popover.Trigger>
+                  <Popover.Content className={`${isDark ? 'bg-slate-900 bg-opacity-90 border-slate-700' : 'bg-white bg-opacity-90 border-gray-300'} backdrop-blur-sm border`} width="200px">
+                    <div className="flex flex-col gap-3">
+                      <h4 className={`text-sm font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>Appearance</h4>
+                      <SegmentedControl.Root 
+                        value={theme.appearance} 
+                        className="w-full"
+                        onValueChange={(value) => {
+                          setDesignMode(value);
+                          setTheme({ ...theme, appearance: value });
+                        }}
+                      >
+                        <SegmentedControl.Item value="light">
+                          <SunIcon color={isDark ? "white" : "black"} width="16" />
+                        </SegmentedControl.Item>
+                        <SegmentedControl.Item value="dark">
+                          <MoonIcon color={isDark ? "white" : "black"} width="16" />
+                        </SegmentedControl.Item>
+                      </SegmentedControl.Root>
+                    </div>
+                  </Popover.Content>
+                </Popover.Root>
+                <IconButton 
+                  variant="ghost" 
+                  className="opacity-70 hover:opacity-100" 
+                  onClick={() => setShowPanel(false)}
+                >
+                  <XMarkIcon width="16" height="16" className={isDark ? 'text-white' : 'text-gray-700'} />
+                </IconButton>
+              </div>
             </div>
           </div>
 
@@ -504,16 +584,16 @@ function Home() {
           <div className="flex-1 overflow-y-auto px-4">
             <div className="space-y-4 py-4 flex flex-col">
               {chatMessages.length === 0 ? (
-                <div className="text-xs opacity-60 text-center py-8 text-white">
-                  Start a conversation with AI
-                </div>
+              <div className={`text-xs opacity-60 text-center py-8 ${isDark ? 'text-white' : 'text-gray-600'}`}>
+                Start a conversation with AI
+              </div>
               ) : (
                 chatMessages.map((message) => (
                   <div key={message.id} className={`flex ${message.type === 'user' ? 'justify-end' : 'justify-start'}`}>
                     <div className={` py-2 ${
                       message.type === 'user' 
-                        ? 'bg-slate-700 text-white rounded-2xl ml-4 max-w-[80%] px-2 ' 
-                        : 'text-white mr-4'
+                        ? `${isDark ? 'bg-slate-700 text-white' : 'bg-gray-200 text-gray-900'} rounded-2xl ml-4 max-w-[80%] px-2` 
+                        : `${isDark ? 'text-white' : 'text-gray-900'} mr-4`
                     }`}>
                       <p className="text-sm leading-relaxed">{message.content}</p>
                       <div className="text-xs opacity-60 mt-1">
@@ -529,13 +609,14 @@ function Home() {
           
           {/* Chat Input - Fixed at bottom */}
           <div className="p-2 pt-0 ">
-            <div className="bg-slate-800 bg-opacity-50 rounded-xl border border-slate-600 p-2">
+            <div className={`${isDark ? 'bg-slate-800 bg-opacity-50 border-slate-600' : 'bg-gray-100 bg-opacity-50 border-gray-300'} rounded-xl border p-2`}>
                 <TextArea
-                  placeholder="Wassup?"
-                  className="w-full bg-transparent text-white text-sm resize-none border-0 outline-none mb-3 focus:border-0 focus:outline-none focus:ring-0"
+                  placeholder={isChatLoading ? "Sending..." : "Wassup?"}
+                  className={`w-full bg-transparent ${isDark ? 'text-white placeholder-gray-400' : 'text-gray-900 placeholder-gray-500'} text-sm resize-none border-0 outline-none mb-3 focus:border-0 focus:outline-none focus:ring-0`}
                   rows={2}
                   style={{ border: 'none', boxShadow: 'none' }}
                   value={chatInput}
+                  disabled={isChatLoading}
                   onChange={(e) => setChatInput(e.target.value)}
                   onKeyDown={handleChatKeyDown}
                 />
@@ -549,23 +630,28 @@ function Home() {
                   >
                     <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                       {isDesignMode ? (
-                        <SwatchIcon width="12" height="12" className="text-white" />
+                        <SwatchIcon width="12" height="12" className={isDark ? 'text-white' : 'text-gray-700'} />
                       ) : (
-                        <ChatBubbleLeftIcon width="12" height="12" className="text-white" />
+                        <ChatBubbleLeftIcon width="12" height="12" className={isDark ? 'text-white' : 'text-gray-700'} />
                       )}
                     </div>
                   </Switch>
-                  <span className="text-xs text-white opacity-70">
+                  <span className={`text-xs opacity-70 ${isDark ? 'text-white' : 'text-gray-900'}`}>
                     {isDesignMode ? 'Design' : 'Chat'}
                   </span>
                 </div>
                 <IconButton 
                   variant="ghost" 
                   size="1" 
-                  className="opacity-60 hover:opacity-100"
+                  className={`${isChatLoading ? 'opacity-30' : 'opacity-60 hover:opacity-100'}`}
                   onClick={sendChatMessage}
+                  disabled={isChatLoading || !chatInput.trim()}
                 >
-                  <PaperAirplaneIcon width="16" height="16" />
+                   {isChatLoading ? (
+                     <div className={`w-4 h-4 animate-spin rounded-full border-2 ${isDark ? 'border-white border-t-transparent' : 'border-gray-700 border-t-transparent'}`}></div>
+                   ) : (
+                     <PaperAirplaneIcon width="16" height="16" className={isDark ? 'text-white' : 'text-gray-700'} />
+                   )}
                 </IconButton>
               </div>
               </div>

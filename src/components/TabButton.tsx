@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button, TextField, ContextMenu } from "@radix-ui/themes";
 
 // @ts-ignore
-export function TabButton({ tabId, tabTitle, activeTab, setActiveTab, updateTabTitle, archiveTab }) {
+export function TabButton({ tabId, tabTitle, activeTab, setActiveTab, updateTabTitle, archiveTab, icon }) {
   const [newName, setNewName] = useState('');
   const handleChange = (event : any) => {
     setNewName(event.target.value);
@@ -19,6 +19,7 @@ export function TabButton({ tabId, tabTitle, activeTab, setActiveTab, updateTabT
             tabId === activeTab ? 'bg-slate-600 bg-opacity-60' : 'bg-transparent'
           }`}
         >
+          {icon && <span className="mr-2">{icon}</span>}
           {tabTitle}
         </Button>
       </ContextMenu.Trigger>
